@@ -31,6 +31,7 @@
 #include <linux/seq_file.h>
 #include <linux/proc_fs.h>
 #include <linux/ctype.h>
+#include <linux/string.h>
 #include "fwx.h"
 #include "fwx_utils.h"
 #include "fwx_log.h"
