@@ -19,6 +19,7 @@
 #include <linux/cdev.h>
 #include <linux/device.h>
 #include <linux/list.h>
+#include <linux/netfilter_ipv4.h>
 #include <linux/netfilter_ipv6.h>
 #include <linux/ipv6.h>
 #include <linux/in6.h>
@@ -811,6 +812,20 @@ static u_int32_t af_client_hook2(unsigned int hook,
 	AF_CLIENT_UNLOCK_R();
 	return NF_ACCEPT;
 }
+
+/*
+ * 新内核里 IPv4 侧的 NF_IP_PRI_FIRST / NF_IP_PRI_LAST 可能不再随头文件
+ * 间接可见（部分版本已删除这两个别名），而 IPv6 侧的同名常量始终存在，
+ * 两者取值完全一致（INT_MIN / INT_MAX）。这里做一层兜底：
+ * 头文件给了就用原来的，没给就回退到 NF_IP6_PRI_*。
+ */
+#ifndef NF_IP_PRI_FIRST
+#define NF_IP_PRI_FIRST NF_IP6_PRI_FIRST
+#endif
+
+#ifndef NF_IP_PRI_LAST
+#define NF_IP_PRI_LAST NF_IP6_PRI_LAST
+#endif
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 16, 0)
 static struct nf_hook_ops af_client_ops[] = {
