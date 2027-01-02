@@ -41,6 +41,7 @@
 #include "fwx_config.h"
 #include "fwx_mac_filter.h"
 #include "fwx_app_filter.h"
+#include <linux/string.h>
 
 
 MODULE_LICENSE("GPL");
