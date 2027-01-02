@@ -2,6 +2,7 @@
 /* 
  * Copyright(c) 2026 destan19(TT) <www.fanchmwrt.com>  
 */
+#include "fwx_compat.h"
 #include <linux/init.h>
 #include <linux/fs.h>
 #include <linux/netlink.h>
@@ -211,7 +212,7 @@ static int af_visiting_seq_show(struct seq_file *s, void *v)
 		visiting_app = node->visiting.visiting_app;
 	}
 	if ( af_get_timestamp_sec()  - node->visiting.url_time < 120 ){
-		strncpy(visiting_url, node->visiting.visiting_url, sizeof(visiting_url));
+		fwx_strncpy(visiting_url, node->visiting.visiting_url, sizeof(visiting_url));
 	}
 	else{
 		strcpy(visiting_url, "none");

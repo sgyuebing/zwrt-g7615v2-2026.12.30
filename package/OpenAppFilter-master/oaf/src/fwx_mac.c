@@ -3,6 +3,7 @@
 /* 
  * Copyright(c) 2026 destan19(TT) <www.fanchmwrt.com>  
 */
+#include "fwx_compat.h"
 #include <linux/init.h>
 #include <linux/module.h>
 #include <linux/types.h>

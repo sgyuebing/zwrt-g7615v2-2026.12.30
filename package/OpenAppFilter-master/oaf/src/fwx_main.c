@@ -4,6 +4,7 @@
  * Date: 2019/1/10
  * Copyright(c) 2026 destan19(TT) <www.fanchmwrt.com>  
 */
+#include "fwx_compat.h"
 #include <linux/init.h>
 #include <linux/module.h>
 #include <linux/version.h>
@@ -41,7 +42,6 @@
 #include "fwx_config.h"
 #include "fwx_mac_filter.h"
 #include "fwx_app_filter.h"
-#include <linux/string.h>
 
 
 MODULE_LICENSE("GPL");
@@ -293,10 +293,10 @@ static int af_get_flow_host(flow_info_t *flow, char *host_buf, int host_buf_len,
 
 	if (flow->https.match == AF_TRUE && flow->https.url_pos && flow->https.url_len > 0) {
 		copy_len = flow->https.url_len >= (host_buf_len - 1) ? (host_buf_len - 1) : flow->https.url_len;
-		strncpy(host_buf, flow->https.url_pos, copy_len);
+		fwx_strncpy(host_buf, flow->https.url_pos, copy_len);
 	} else if (flow->http.match == AF_TRUE && flow->http.host_pos && flow->http.host_len > 0) {
 		copy_len = flow->http.host_len >= (host_buf_len - 1) ? (host_buf_len - 1) : flow->http.host_len;
-		strncpy(host_buf, flow->http.host_pos, copy_len);
+		fwx_strncpy(host_buf, flow->http.host_pos, copy_len);
 	} else {
 		return -1;
 	}
@@ -325,7 +325,7 @@ static int af_copy_dns_domain(flow_info_t *flow, int index, char *host_buf, int 
 
 	copy_len = strlen(flow->dns.domain[index]);
 	copy_len = copy_len >= (host_buf_len - 1) ? (host_buf_len - 1) : copy_len;
-	strncpy(host_buf, flow->dns.domain[index], copy_len);
+	fwx_strncpy(host_buf, flow->dns.domain[index], copy_len);
 	host_buf[copy_len] = '\0';
 	if (host_len) {
 		*host_len = copy_len;
@@ -749,7 +749,7 @@ int __add_app_feature(char *feature, int appid, char *name, int proto, int src_p
 	else
 	{
 		node->app_id = appid;
-		strncpy(node->app_name, name, sizeof(node->app_name) - 1);
+		fwx_strncpy(node->app_name, name, sizeof(node->app_name) - 1);
 		node->proto = proto;
 		node->dport_info = dport_info;
 		node->sport = src_port;
@@ -770,7 +770,7 @@ int __add_app_feature(char *feature, int appid, char *name, int proto, int src_p
 			if (*p == '|')
 			{
 				memset(pos, 0x0, sizeof(pos));
-				strncpy(pos, begin, p - begin);
+				fwx_strncpy(pos, begin, p - begin);
 				k_sscanf(pos, "%d:%x", &index, &value);
 				begin = p + 1;
 				node->pos_info[node->pos_num].pos = index;
@@ -782,7 +782,7 @@ int __add_app_feature(char *feature, int appid, char *name, int proto, int src_p
 		}
 
 		if (begin != dict)
-			strncpy(pos, begin, p - begin);
+			fwx_strncpy(pos, begin, p - begin);
 		else
 			strcpy(pos, dict);
 
@@ -875,7 +875,7 @@ int parse_port_info(char *port_str, port_info_t *info)
 		if (*p != '|')
 			continue;
 		memset(one_port_buf, 0x0, sizeof(one_port_buf));
-		strncpy(one_port_buf, begin, p - begin);
+		fwx_strncpy(one_port_buf, begin, p - begin);
 		if (0 == parse_range_value(one_port_buf, &info->range_list[info->num]))
 		{
 			info->num++;
@@ -884,7 +884,7 @@ int parse_port_info(char *port_str, port_info_t *info)
 		begin = p + 1;
 	}
 	memset(one_port_buf, 0x0, sizeof(one_port_buf));
-	strncpy(one_port_buf, begin, p - begin);
+	fwx_strncpy(one_port_buf, begin, p - begin);
 	if (0 == parse_range_value(one_port_buf, &info->range_list[info->num]))
 	{
 		info->num++;
@@ -968,30 +968,30 @@ int add_app_feature(int appid, char *name, char *feature)
 		{
 
 		case AF_PROTO_PARAM_INDEX:
-			strncpy(proto_str, begin, p - begin);
+			fwx_strncpy(proto_str, begin, p - begin);
 			break;
 		case AF_SRC_PORT_PARAM_INDEX:
-			strncpy(src_port_str, begin, p - begin);
+			fwx_strncpy(src_port_str, begin, p - begin);
 			break;
 		case AF_DST_PORT_PARAM_INDEX:
-			strncpy(dst_port_str, begin, p - begin);
+			fwx_strncpy(dst_port_str, begin, p - begin);
 			break;
 
 		case AF_HOST_URL_PARAM_INDEX:
-			strncpy(host_url, begin, p - begin);
+			fwx_strncpy(host_url, begin, p - begin);
 			break;
 
 		case AF_REQUEST_URL_PARAM_INDEX:
-			strncpy(request_url, begin, p - begin);
+			fwx_strncpy(request_url, begin, p - begin);
 			break;
 		case AF_DICT_PARAM_INDEX:
-			strncpy(dict, begin, p - begin);
+			fwx_strncpy(dict, begin, p - begin);
 			break;
 		case AF_STR_PARAM_INDEX:
-			strncpy(search_str, begin, p - begin);
+			fwx_strncpy(search_str, begin, p - begin);
 			break;
 		case AF_IGNORE_PARAM_INDEX:
-			strncpy(tmp_buf, begin, p - begin);
+			fwx_strncpy(tmp_buf, begin, p - begin);
 			ignore = k_atoi(tmp_buf);
 			break;
 		}
@@ -1002,11 +1002,11 @@ int add_app_feature(int appid, char *name, char *feature)
 
 
 	if (param_num == AF_DICT_PARAM_INDEX){
-		strncpy(dict, begin, p - begin);
+		fwx_strncpy(dict, begin, p - begin);
 	}
 
 	if (param_num == AF_IGNORE_PARAM_INDEX){
-		strncpy(tmp_buf, begin, p - begin);
+		fwx_strncpy(tmp_buf, begin, p - begin);
 		ignore = k_atoi(tmp_buf);
 	}
 
@@ -1084,7 +1084,7 @@ static int af_parse_feature_app_header(char *feature_str, int *app_id,
 		return -1;
 
 	*app_id = (int)id;
-	strncpy(app_name, name_text, app_name_len - 1);
+	fwx_strncpy(app_name, name_text, app_name_len - 1);
 	app_name[app_name_len - 1] = '\0';
 	return 0;
 }
@@ -1126,7 +1126,7 @@ void af_init_feature(char *feature_str)
 	}
 
 	if (pos && len)
-		strncpy(feature_buf, pos, len);
+		fwx_strncpy(feature_buf, pos, len);
 	p = feature_buf;
 	begin = feature_buf;
 
@@ -1234,7 +1234,7 @@ void af_add_feature_msg_handle(char *data, int len)
 		printk("warn, feature data len = %d\n", len);
 		return;
 	}
-	strncpy(feature, data, len);
+	fwx_strncpy(feature, data, len);
 	AF_INFO("add feature %s\n", feature);
 	af_init_feature(feature);
 }
@@ -1641,9 +1641,9 @@ int af_match_by_url(flow_info_t *flow, af_feature_node_t *node)
 	{
 		memset(reg_url_buf, 0x0, sizeof(reg_url_buf));
 		if (flow->http.url_len >= MAX_URL_MATCH_LEN)
-			strncpy(reg_url_buf, flow->http.url_pos, MAX_URL_MATCH_LEN - 1);
+			fwx_strncpy(reg_url_buf, flow->http.url_pos, MAX_URL_MATCH_LEN - 1);
 		else
-			strncpy(reg_url_buf, flow->http.url_pos, flow->http.url_len);
+			fwx_strncpy(reg_url_buf, flow->http.url_pos, flow->http.url_len);
 		if (strlen(reg_url_buf) > 0 && strlen(node->request_url) && regexp_match(node->request_url, reg_url_buf))
 		{
 			AF_DEBUG("match request:%s   reg:%s appid=%d\n",
@@ -1752,7 +1752,7 @@ int fwx_match_feature(flow_info_t *flow)
 
 		flow->app_id = node->app_id;
 		flow->feature_ignore = node->ignore;
-		strncpy(flow->app_name, node->app_name, sizeof(flow->app_name) - 1);
+		fwx_strncpy(flow->app_name, node->app_name, sizeof(flow->app_name) - 1);
 		feature_list_read_unlock();
 		return AF_TRUE;
 	}
@@ -1762,7 +1762,7 @@ int fwx_match_feature(flow_info_t *flow)
 		AF_LMT_INFO("match dns regex feature, appid=%d, feature = %s\n", node->app_id, node->feature);
 		flow->app_id = node->app_id;
 		flow->feature_ignore = node->ignore;
-		strncpy(flow->app_name, node->app_name, sizeof(flow->app_name) - 1);
+		fwx_strncpy(flow->app_name, node->app_name, sizeof(flow->app_name) - 1);
 		feature_list_read_unlock();
 		return AF_TRUE;
 	}
@@ -1772,7 +1772,7 @@ int fwx_match_feature(flow_info_t *flow)
 		AF_LMT_DEBUG("match feature, appid=%d, feature = %s\n", node->app_id, node->feature);
 		flow->app_id = node->app_id;
 		flow->feature_ignore = node->ignore;
-		strncpy(flow->app_name, node->app_name, sizeof(flow->app_name) - 1);
+		fwx_strncpy(flow->app_name, node->app_name, sizeof(flow->app_name) - 1);
 		feature_list_read_unlock();
 		return AF_TRUE;
 	}
@@ -3166,7 +3166,7 @@ void af_update_active_host_list(af_client_info_t *client, flow_info_t *flow)
 		new_node = kzalloc(sizeof(active_host_node_t), GFP_ATOMIC);
 		if (new_node) {
 			INIT_LIST_HEAD(&new_node->list);
-			strncpy(new_node->host, host_buf, 63);
+			fwx_strncpy(new_node->host, host_buf, 63);
 			new_node->host[63] = '\0';
 			memcpy(new_node->mac, client->mac, MAC_ADDR_LEN);
 			new_node->src_ip = flow->src;

@@ -33,6 +33,8 @@
 
 #include "k_json.h"
 
+#include "fwx_compat.h"
+
 #include <linux/module.h>
 #include <linux/slab.h>
 
